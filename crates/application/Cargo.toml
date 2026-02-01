@@ -1,0 +1,27 @@
+[package]
+name = "application"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }
+domain = { path = "../domain" }
+infrastructure = { path = "../infrastructure" }
+async-trait.workspace = true
+bytes.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+validator.workspace = true
+uuid.workspace = true
+sqlx.workspace = true
+
+[dev-dependencies]
+tokio-test.workspace = true
+mockall.workspace = true
+
+[lints]
+workspace = true

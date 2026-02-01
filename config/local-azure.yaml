@@ -1,0 +1,95 @@
+# =============================================================================
+# ローカル開発環境設定（Azurite - Azure エミュレーター）
+# =============================================================================
+#
+# 使用方法: CONFIG_PATH=config/local-azure.yaml cargo run -p api
+# 事前準備: make up-azure && make migrate
+#
+# 環境変数で上書き可能（.env または シェルから）
+# 形式: APP__<セクション>__<キー>=<値>
+# 例: APP__LOG_LEVEL=trace
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 基本設定
+# -----------------------------------------------------------------------------
+env: local # APP__ENV
+log_level: info # APP__LOG_LEVEL (trace, debug, info, warn, error)
+log_format: json # APP__LOG_FORMAT (json, pretty)
+
+# -----------------------------------------------------------------------------
+# データベース設定
+# ローカルでは Writer/Reader は同じエンドポイント
+# -----------------------------------------------------------------------------
+database:
+  writer:
+    url: postgres://tutorial:tutorial@localhost:5432/queue_tutorial?options=-c%20search_path%3Dapp # APP__DATABASE__WRITER__URL
+    max_connections: 10 # APP__DATABASE__WRITER__MAX_CONNECTIONS
+    min_connections: 1 # APP__DATABASE__WRITER__MIN_CONNECTIONS
+    acquire_timeout_secs: 30 # APP__DATABASE__WRITER__ACQUIRE_TIMEOUT_SECS
+    idle_timeout_secs: 600 # APP__DATABASE__WRITER__IDLE_TIMEOUT_SECS
+    max_lifetime_secs: 1800 # APP__DATABASE__WRITER__MAX_LIFETIME_SECS
+  reader:
+    url: postgres://tutorial:tutorial@localhost:5432/queue_tutorial?options=-c%20search_path%3Dapp # APP__DATABASE__READER__URL
+    max_connections: 20 # APP__DATABASE__READER__MAX_CONNECTIONS
+    min_connections: 2 # APP__DATABASE__READER__MIN_CONNECTIONS
+    acquire_timeout_secs: 30 # APP__DATABASE__READER__ACQUIRE_TIMEOUT_SECS
+    idle_timeout_secs: 600 # APP__DATABASE__READER__IDLE_TIMEOUT_SECS
+    max_lifetime_secs: 1800 # APP__DATABASE__READER__MAX_LIFETIME_SECS
+
+# -----------------------------------------------------------------------------
+# キュー設定（Azure Queue Storage / Azurite）
+# -----------------------------------------------------------------------------
+queue:
+  provider: azure # APP__QUEUE__PROVIDER (aws, azure)
+  azure:
+    connection_string: http://127.0.0.1:10001 # APP__QUEUE__AZURE__CONNECTION_STRING
+    account_name: devstoreaccount1 # APP__QUEUE__AZURE__ACCOUNT_NAME
+    # account_key: ...                         # APP__QUEUE__AZURE__ACCOUNT_KEY（本番で指定）
+    task_queue_name: task-queue # APP__QUEUE__AZURE__TASK_QUEUE_NAME
+    file_queue_name: file-queue # APP__QUEUE__AZURE__FILE_QUEUE_NAME
+
+# -----------------------------------------------------------------------------
+# ストレージ設定（Azure Blob Storage / Azurite）
+# -----------------------------------------------------------------------------
+storage:
+  provider: azure # APP__STORAGE__PROVIDER (aws, azure)
+  azure:
+    connection_string: http://127.0.0.1:10000 # APP__STORAGE__AZURE__CONNECTION_STRING
+    account_name: devstoreaccount1 # APP__STORAGE__AZURE__ACCOUNT_NAME
+    # account_key: ...                         # APP__STORAGE__AZURE__ACCOUNT_KEY（本番で指定）
+    container_name: uploads # APP__STORAGE__AZURE__CONTAINER_NAME
+
+# -----------------------------------------------------------------------------
+# API 設定
+# -----------------------------------------------------------------------------
+api:
+  host: "0.0.0.0" # APP__API__HOST
+  port: 8000 # APP__API__PORT
+  timeout_secs: 30 # APP__API__TIMEOUT_SECS
+  body_limit_bytes: 10485760 # APP__API__BODY_LIMIT_BYTES (10MB)
+  # ローカル開発時は CORS 設定を省略（すべて許可）
+  # cors:
+  #   allowed_origins: []   # APP__API__CORS__ALLOWED_ORIGINS（本番で設定）
+  #   allowed_methods: []   # APP__API__CORS__ALLOWED_METHODS
+  #   allowed_headers: []   # APP__API__CORS__ALLOWED_HEADERS
+  #   allow_credentials: false  # APP__API__CORS__ALLOW_CREDENTIALS
+  #   max_age_secs: 3600    # APP__API__CORS__MAX_AGE_SECS
+
+# -----------------------------------------------------------------------------
+# Worker 設定
+# -----------------------------------------------------------------------------
+worker:
+  max_concurrent: 10 # APP__WORKER__MAX_CONCURRENT
+  max_retries: 3 # APP__WORKER__MAX_RETRIES
+  visibility_timeout_secs: 300 # APP__WORKER__VISIBILITY_TIMEOUT_SECS
+  base_delay_ms: 100 # APP__WORKER__BASE_DELAY_MS
+  max_delay_ms: 30000 # APP__WORKER__MAX_DELAY_MS
+  batch_size: 10 # APP__WORKER__BATCH_SIZE
+
+# -----------------------------------------------------------------------------
+# ヘルスチェック設定
+# -----------------------------------------------------------------------------
+health:
+  port: 8001 # APP__HEALTH__PORT

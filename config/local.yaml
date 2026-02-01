@@ -1,0 +1,90 @@
+# =============================================================================
+# ローカル開発環境設定（LocalStack - AWS エミュレーター）
+# =============================================================================
+#
+# 使用方法: cargo run -p api（デフォルト）
+# 事前準備: make up && make migrate
+#
+# 環境変数で上書き可能（.env または シェルから）
+# 形式: APP__<セクション>__<キー>=<値>
+# 例: APP__LOG_LEVEL=trace
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 基本設定
+# -----------------------------------------------------------------------------
+env: local # APP__ENV
+log_level: debug # APP__LOG_LEVEL (trace, debug, info, warn, error)
+log_format: json # APP__LOG_FORMAT (json, pretty)
+
+# -----------------------------------------------------------------------------
+# データベース設定
+# ローカルでは Writer/Reader は同じエンドポイント
+# -----------------------------------------------------------------------------
+database:
+  writer:
+    url: postgres://tutorial:tutorial@localhost:5432/queue_tutorial?options=-c%20search_path%3Dapp # APP__DATABASE__WRITER__URL
+    max_connections: 5 # APP__DATABASE__WRITER__MAX_CONNECTIONS
+    min_connections: 1 # APP__DATABASE__WRITER__MIN_CONNECTIONS
+    # acquire_timeout_secs: 30   # APP__DATABASE__WRITER__ACQUIRE_TIMEOUT_SECS
+    # idle_timeout_secs: 600     # APP__DATABASE__WRITER__IDLE_TIMEOUT_SECS
+    # max_lifetime_secs: 1800    # APP__DATABASE__WRITER__MAX_LIFETIME_SECS
+  reader:
+    url: postgres://tutorial:tutorial@localhost:5432/queue_tutorial?options=-c%20search_path%3Dapp # APP__DATABASE__READER__URL
+    max_connections: 10 # APP__DATABASE__READER__MAX_CONNECTIONS
+    min_connections: 2 # APP__DATABASE__READER__MIN_CONNECTIONS
+
+# -----------------------------------------------------------------------------
+# キュー設定（AWS SQS / LocalStack）
+# -----------------------------------------------------------------------------
+queue:
+  provider: aws # APP__QUEUE__PROVIDER (aws, azure)
+  aws:
+    region: ap-northeast-1 # APP__QUEUE__AWS__REGION
+    endpoint_url: http://localhost:4566 # APP__QUEUE__AWS__ENDPOINT_URL（本番では省略）
+    # LocalStack 4.0 ではサブドメイン形式のURLが必要
+    task_queue_url: http://sqs.ap-northeast-1.localhost.localstack.cloud:4566/000000000000/task-queue # APP__QUEUE__AWS__TASK_QUEUE_URL
+    file_queue_url: http://sqs.ap-northeast-1.localhost.localstack.cloud:4566/000000000000/file-queue # APP__QUEUE__AWS__FILE_QUEUE_URL
+
+# -----------------------------------------------------------------------------
+# ストレージ設定（AWS S3 / LocalStack）
+# -----------------------------------------------------------------------------
+storage:
+  provider: aws # APP__STORAGE__PROVIDER (aws, azure)
+  aws:
+    region: ap-northeast-1 # APP__STORAGE__AWS__REGION
+    endpoint_url: http://localhost:4566 # APP__STORAGE__AWS__ENDPOINT_URL（本番では省略）
+    bucket_name: uploads # APP__STORAGE__AWS__BUCKET_NAME
+
+# -----------------------------------------------------------------------------
+# API 設定
+# -----------------------------------------------------------------------------
+api:
+  host: "0.0.0.0" # APP__API__HOST
+  port: 8000 # APP__API__PORT
+  timeout_secs: 30 # APP__API__TIMEOUT_SECS
+  body_limit_bytes: 10485760 # APP__API__BODY_LIMIT_BYTES (10MB)
+  # ローカル開発時は CORS 設定を省略（すべて許可）
+  # cors:
+  #   allowed_origins: []   # APP__API__CORS__ALLOWED_ORIGINS（本番で設定）
+  #   allowed_methods: []   # APP__API__CORS__ALLOWED_METHODS
+  #   allowed_headers: []   # APP__API__CORS__ALLOWED_HEADERS
+  #   allow_credentials: false  # APP__API__CORS__ALLOW_CREDENTIALS
+  #   max_age_secs: 3600    # APP__API__CORS__MAX_AGE_SECS
+# -----------------------------------------------------------------------------
+# Worker 設定（デフォルト値を使用する場合は省略可）
+# -----------------------------------------------------------------------------
+# worker:
+#   max_concurrent: 10      # APP__WORKER__MAX_CONCURRENT
+#   max_retries: 3          # APP__WORKER__MAX_RETRIES
+#   visibility_timeout_secs: 300  # APP__WORKER__VISIBILITY_TIMEOUT_SECS
+#   base_delay_ms: 100      # APP__WORKER__BASE_DELAY_MS
+#   max_delay_ms: 30000     # APP__WORKER__MAX_DELAY_MS
+#   batch_size: 10          # APP__WORKER__BATCH_SIZE
+
+# -----------------------------------------------------------------------------
+# ヘルスチェック設定（デフォルト値を使用する場合は省略可）
+# -----------------------------------------------------------------------------
+# health:
+#   port: 8001              # APP__HEALTH__PORT

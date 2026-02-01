@@ -1,0 +1,22 @@
+title: "Rust + Axumで学ぶ 実践キューイングシステム入門"
+summary: |
+  クラウドネイティブな非同期処理システムを Rust で構築するチュートリアルです。
+  Clean Architecture、CQRS パターン、トランザクション管理を実践的に学べます。
+  AWS（SQS/S3）と Azure（Queue Storage/Blob Storage）の両方に対応。
+topics: ["rust", "axum", "aws", "azure", "clean-architecture"]
+published: true
+price: 0
+chapters:
+  - summary
+  - 01-intro
+  - 02-tech-stack
+  - 03-environment-setup
+  - 04-queue-basics
+  - 05-cqrs-database
+  - 06-api-queue
+  - 07-worker-impl
+  - 08-task-system
+  - 09-object-storage
+  - 10-transaction
+  - 11-error-handling
+  - 12-conclusion

@@ -1,0 +1,101 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/shared",
+    "crates/domain",
+    "crates/application",
+    "crates/infrastructure",
+    "crates/api",
+    "crates/worker",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+authors = ["Tutorial Author"]
+repository = "https://github.com/example/queue-tutorial-rust"
+
+[workspace.dependencies]
+# Async Runtime
+tokio = { version = "1.43", features = ["full"] }
+async-trait = "0.1"
+
+# Web Framework
+axum = { version = "0.8", features = ["macros", "multipart"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = [
+    "cors",
+    "trace",
+    "timeout",
+    "limit",
+] }
+
+# Database
+sqlx = { version = "0.8", features = [
+    "runtime-tokio",
+    "postgres",
+    "chrono",
+    "uuid",
+] }
+
+# NOTE: AWS SDKを使用せず、reqwestでREST API直接呼び出し
+# LocalStack/Azuriteの両方で動作する統一されたHTTPベースの実装
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Configuration
+config = "0.15"
+dotenvy = "0.15"
+
+# Error handling
+thiserror = "2.0"
+anyhow = "1.0"
+
+# Logging/Tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# HTTP Client
+reqwest = { version = "0.13", features = ["json", "form"] }
+
+# Azure Storage (Queue Service)
+azure_storage = "0.21"
+azure_storage_queues = "0.21"
+azure_core = "0.21"
+futures = "0.3"
+
+# Utilities
+uuid = { version = "1.11", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+bytes = "1.9"
+base64 = "0.22"
+rand = "0.9"
+urlencoding = "2.1"
+validator = { version = "0.20", features = ["derive"] }
+hmac = "0.12"
+sha2 = "0.10"
+
+# Testing
+tokio-test = "0.4"
+mockall = "0.14"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# チュートリアル用に許可するペダンティックlint
+missing_errors_doc = "allow"
+must_use_candidate = "allow"
+doc_markdown = "allow"
+too_many_arguments = "allow"
+# キャスト関連（意図的な変換）
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+cast_precision_loss = "allow"
+cast_possible_wrap = "allow"

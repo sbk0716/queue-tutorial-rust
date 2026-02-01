@@ -1,0 +1,106 @@
+# Docker Compose for Queue Tutorial Rust
+# ローカル開発環境
+
+services:
+  # ============================================
+  # PostgreSQL（ローカルではWriter/Reader同一）
+  # ============================================
+  postgres:
+    image: postgres:17-alpine
+    container_name: tutorial-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: tutorial
+      POSTGRES_PASSWORD: tutorial
+      POSTGRES_DB: queue_tutorial
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - tutorial-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tutorial -d queue_tutorial"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # LocalStack（AWS SQS, S3エミュレーション）
+  # ============================================
+  localstack:
+    image: localstack/localstack:4.0
+    container_name: localstack
+    ports:
+      - "4566:4566"
+      - "4510-4559:4510-4559"
+    environment:
+      - SERVICES=sqs,s3
+      - DEBUG=0
+      - AWS_DEFAULT_REGION=ap-northeast-1
+      - PERSISTENCE=1
+    volumes:
+      - localstack_data:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./scripts/localstack:/etc/localstack/init/ready.d
+    networks:
+      - tutorial-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ============================================
+  # Azurite（Azure Storage Emulator）- オプション
+  # ============================================
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.35.0
+    container_name: azurite
+    ports:
+      - "10000:10000"  # Blob
+      - "10001:10001"  # Queue
+      - "10002:10002"  # Table
+    command: >
+      azurite
+      --blobHost 0.0.0.0
+      --queueHost 0.0.0.0
+      --tableHost 0.0.0.0
+      --loose
+      --disableTelemetry
+      --skipApiVersionCheck
+    volumes:
+      - azurite_data:/data
+    networks:
+      - tutorial-network
+    profiles:
+      - azure  # `docker compose --profile azure up` で起動
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://localhost:10001', (r) => process.exit(r.statusCode === 400 ? 0 : 1)).on('error', () => process.exit(1))\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  # Azurite初期化コンテナ（azure-cliを使用）
+  azurite-init:
+    image: mcr.microsoft.com/azure-cli:azurelinux3.0
+    container_name: azurite-init
+    depends_on:
+      azurite:
+        condition: service_healthy
+    volumes:
+      - ./scripts/azurite:/scripts:ro
+    entrypoint: ["/bin/bash", "/scripts/init-azure.sh"]
+    networks:
+      - tutorial-network
+    profiles:
+      - azure
+
+networks:
+  tutorial-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  localstack_data:
+  azurite_data:
